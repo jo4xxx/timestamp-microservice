@@ -1,32 +1,58 @@
-// index.js
-// where your node app starts
-
-// init project
+// Initialize project
 var express = require('express');
 var app = express();
 
-// enable CORS (https://en.wikipedia.org/wiki/Cross-origin_resource_sharing)
-// so that your API is remotely testable by FCC 
+// Enable CORS
 var cors = require('cors');
-app.use(cors({optionsSuccessStatus: 200}));  // some legacy browsers choke on 204
+app.use(cors({ optionsSuccessStatus: 200 }));
 
-// http://expressjs.com/en/starter/static-files.html
+// Serve static files
 app.use(express.static('public'));
 
-// http://expressjs.com/en/starter/basic-routing.html
+// Homepage
 app.get("/", function (req, res) {
-  res.sendFile(__dirname + '/views/index.html');
+    res.sendFile(__dirname + '/views/index.html');
 });
 
-
-// your first API endpoint... 
+// Hello API
 app.get("/api/hello", function (req, res) {
-  res.json({greeting: 'hello API'});
+    res.json({ greeting: 'hello API' });
 });
 
+// Current date and time
+app.get("/api", function (req, res) {
+    var date = new Date();
 
+    res.json({
+        unix: date.getTime(),
+        utc: date.toUTCString()
+    });
+});
 
-// Listen on port set in environment variable or default to 3000
+// Timestamp Microservice
+app.get("/api/:date", function (req, res) {
+    var dateInput = req.params.date;
+    var date;
+
+    if (/^-?\d+$/.test(dateInput)) {
+        date = new Date(Number(dateInput));
+    } else {
+        date = new Date(dateInput);
+    }
+
+    if (isNaN(date.getTime())) {
+        return res.json({
+            error: "Invalid Date"
+        });
+    }
+
+    res.json({
+        unix: date.getTime(),
+        utc: date.toUTCString()
+    });
+});
+
+// Start server
 var listener = app.listen(process.env.PORT || 3000, function () {
-  console.log('Your app is listening on port ' + listener.address().port);
+    console.log('Your app is listening on port ' + listener.address().port);
 });
